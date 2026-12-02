@@ -1,6 +1,6 @@
 {
   "name": "signalk-distance-to-shore",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Signal K plugin that publishes distance to the nearest known coastline.",
   "main": "index.js",
   "scripts": {
@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",
-    "pbf": "^5.1.0"
+    "pbf": "^5.2.0"
   },
   "devDependencies": {
     "geojson-vt": "^5.0.2",
