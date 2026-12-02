@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Require `pbf` 5.2.0 or newer within the 5.x series for its faster vector-tile decoding. Plugin configuration and the distance algorithm are unchanged.
+
 ## 0.2.1
 
 - Default `chartResourceId` to `world-display-z0-z11-runtime-z12` so the plugin works out of the box with the recommended setup without any manual configuration.
