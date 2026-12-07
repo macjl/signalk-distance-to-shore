@@ -7,7 +7,6 @@ const { buildSchema } = require('./lib/plugin-schema')
 const PLUGIN_ID = 'distance-to-shore'
 const PUBLISH_SOURCE = 'signalk-distance-to-shore'
 const INPUT_POSITION_PATH = 'navigation.position'
-const DEFAULT_SIGNAL_K_BASE_URL = 'http://127.0.0.1:3000'
 const PUBLISHED_PATHS = {
   distance: 'navigation.distanceToShore',
   closestPoint: 'navigation.shore.closestPoint',
@@ -42,7 +41,7 @@ module.exports = function createPlugin (app) {
   return plugin
 
   function start (pluginOptions) {
-    options = normalizeOptions(mergeOptions(DEFAULT_OPTIONS, pluginOptions || {}))
+    options = normalizeOptions(mergeOptions(DEFAULT_OPTIONS, pluginOptions || {}), app.config?.settings?.port)
     runtime = inactiveRuntime()
 
     if (!options.chartResourceId) {
@@ -55,7 +54,7 @@ module.exports = function createPlugin (app) {
     accessManager = createAccessRequestManager({
       app,
       pluginId: PLUGIN_ID,
-      signalKBaseUrl: options.signalKBaseUrl || DEFAULT_SIGNAL_K_BASE_URL,
+      signalKBaseUrl: options.signalKBaseUrl,
       fetchImpl: options.fetchImpl,
       stateFile: options.accessStateFile,
       description: 'Signal K Distance To Shore coastline resource reader'
@@ -134,7 +133,7 @@ module.exports = function createPlugin (app) {
   function createCoastIndex () {
     coastIndex = createChartResourceCoastIndex({
       resourceId: options.chartResourceId,
-      signalKBaseUrl: options.signalKBaseUrl || DEFAULT_SIGNAL_K_BASE_URL,
+      signalKBaseUrl: options.signalKBaseUrl,
       fetchImpl: options.fetchImpl,
       accessToken
     })
@@ -285,7 +284,7 @@ function mergeOptions (defaults, overrides) {
   return { ...defaults, ...overrides }
 }
 
-function normalizeOptions (rawOptions) {
+function normalizeOptions (rawOptions, configuredPort) {
   // searchRadiusKm is the current config key. Accept the legacy searchRadiusMeters key
   // (stored in configs saved before 0.2.0) by converting it to km if searchRadiusKm is absent.
   const legacyKm = Number.isFinite(rawOptions.searchRadiusMeters) ? rawOptions.searchRadiusMeters / 1000 : undefined
@@ -293,10 +292,25 @@ function normalizeOptions (rawOptions) {
   return {
     ...rawOptions,
     chartResourceId: rawOptions.chartResourceId || DEFAULT_OPTIONS.chartResourceId,
+    signalKBaseUrl: resolveSignalKBaseUrl(rawOptions.signalKBaseUrl, configuredPort),
     signalKAccessToken: typeof rawOptions.signalKAccessToken === 'string' ? rawOptions.signalKAccessToken.trim() : '',
     tickIntervalMs: Math.max(250, numberOr(rawOptions.tickIntervalMs, DEFAULT_OPTIONS.tickIntervalMs)),
     searchRadiusKm
   }
+}
+
+function resolveSignalKBaseUrl (override, configuredPort) {
+  const explicitUrl = typeof override === 'string' ? override.trim() : ''
+  if (explicitUrl) return explicitUrl
+
+  // Match Signal K's HTTP port precedence without waiting for the listener to bind.
+  const port = validPort(process.env.PORT) || validPort(configuredPort) || 3000
+  return `http://127.0.0.1:${port}`
+}
+
+function validPort (value) {
+  const port = Number(value)
+  return Number.isInteger(port) && port > 0 && port <= 65535 ? port : undefined
 }
 
 function numberOr (value, fallback) {
