@@ -67,6 +67,7 @@ The user-facing options are intentionally small:
 - `chartResourceId`: Signal K chart resource identifier. Default: `world-display-z0-z11-runtime-z12`
 - `searchRadiusKm`: maximum coastline search radius in kilometres. Default: `1000`
 - `tickIntervalMs`: calculation interval in milliseconds. Default: `1000`
+- `signalKBaseUrl`: optional URL override for chart and device access requests. If blank, the plugin uses local HTTP with the first available port from `PORT`, the Signal K server settings, or `3000`. Set an explicit HTTPS URL if Signal K itself serves HTTPS.
 - `signalKAccessToken`: optional fallback bearer token (normally not needed — the plugin requests access automatically)
 
 Example configuration (these are the defaults; no change is required for the recommended setup):
