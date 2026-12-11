@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Fix chart lookups and device access requests when Signal K listens on a non-default HTTP port. The plugin uses `PORT`, the server's configured port, or port `3000`, in that order.
+- Expose the optional `signalKBaseUrl` override in the plugin settings. Existing explicit overrides still take precedence.
+
 ## 0.3.0
 
 - Require `pbf` 5.2.0 or newer within the 5.x series for its faster vector-tile decoding. Plugin configuration and the distance algorithm are unchanged.
